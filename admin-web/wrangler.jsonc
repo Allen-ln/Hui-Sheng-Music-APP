@@ -1,0 +1,25 @@
+{
+  // 回声音乐管理后台 · Cloudflare Workers 配置
+  // 本文件放在 admin-web/ 内，Cloudflare 后台把 Root directory 指向 admin-web 即可
+  "name": "hui-sheng-music-app",
+  "main": "worker/edge.js",
+  "compatibility_date": "2026-11-01",
+
+  "assets": {
+    // 构建产物目录（相对 admin-web）
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 这两个前缀必须先进 Worker，否则静态资源匹配不到就直接 404，反代逻辑没机会执行
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+
+  "vars": {
+    // 本机后端的公网入口，由项目根目录的 start-tunnel.bat 生成
+    // 隧道重启后这个值会变：改这里再部署一次即可，前端不用重新构建
+    "BACKEND_ORIGIN": "https://rick-means-citizen-thesis.trycloudflare.com"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
