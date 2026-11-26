@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: echo-server
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/echo_music?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      # 专辑与曲目由 tools/make_demo_audio.py 生成，单独成文件便于整体替换曲库
+      data-locations:
+        - classpath:db/albums.sql
+        - classpath:db/data.sql
+        - classpath:db/tracks.sql
+      encoding: UTF-8
+
+  servlet:
+    multipart:
+      # 后台上传音频可能到几十 MB，默认 1MB/10MB 会直接拒绝
+      max-file-size: 48MB
+      max-request-size: 50MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:echo-music-dev-secret-please-change-in-production}
+    expire-hours: 12
+  upload:
+    # 图片落盘目录，相对 server/ 运行目录
+    dir: ${UPLOAD_DIR:./uploads}
+    max-bytes: 5242880
+
+logging:
+  level:
+    fm.echo.server: info

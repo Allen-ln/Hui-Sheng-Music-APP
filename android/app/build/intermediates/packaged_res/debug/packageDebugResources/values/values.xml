@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_red">#EC4141</color>
+    <color name="brand_red_deep">#C81E1E</color>
+    <color name="ic_launcher_background">#E8302F</color>
+    <color name="splash_bg">#F5F5F7</color>
+    <string name="app_name">回声音乐</string>
+    <style name="Theme.EchoMusic" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>

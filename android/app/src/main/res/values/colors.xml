@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌主色：与 App 内 Echo.Red 保持一致 -->
+    <color name="ic_launcher_background">#E8302F</color>
+    <color name="brand_red">#EC4141</color>
+    <color name="brand_red_deep">#C81E1E</color>
+    <color name="splash_bg">#F5F5F7</color>
+</resources>

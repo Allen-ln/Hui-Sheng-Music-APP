@@ -1,0 +1,27 @@
+# Java / Maven
+server/target/
+*.class
+# 用户上传的封面图不入库
+server/uploads/
+
+# Node
+admin-web/node_modules/
+admin-web/dist/
+npm-debug.log*
+
+# Android
+android/.gradle/
+android/build/
+android/local.properties
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 环境与密钥
+.env
+.env.local
+
+# 音频合成脚本的本地时长缓存，可随时重建
+tools/.audio_cache.json
