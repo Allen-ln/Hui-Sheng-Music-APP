@@ -27,7 +27,9 @@ echo-music/
 │   └── fetch_audio.py       接真实 CC 曲库的备用脚本（各站限速，未采用）
 ├── start-server.bat       启动后端（含端口占用检查、打印本机 IPv4）
 ├── stop-server.bat        结束占用 8080 的 Java 进程（执行前确认）
-├── start-admin.bat        启动后台前端（:5173）
+├── start-admin.bat        启动后台前端（开发态，:5173）
+├── start-public.bat       发布到公网（页面 + 接口同一个地址），需先 build
+├── start-tunnel.bat       仅把后端 8080 映射到公网，给 App 用
 ├── fix-firewall.bat       放行 8080 入站，需「以管理员身份运行」
 ├── 回声音乐-v0.6.0.apk     安装包，可直接覆盖安装
 ├── .gitignore
@@ -216,6 +218,49 @@ cd android && D:/gradle-8.9/bin/gradle assembleDebug --offline
 ```
 
 版本号规则：**每次改动都要升**，`versionCode` 必增；`versionName` 修复末位、功能中位、不兼容首位递增（0.5.0 → 0.5.1 → 0.6.0）。
+
+## 部署到公网
+
+后端是 Spring Boot + MySQL，必须跑在一台常驻机器上，所以公网访问的做法是：
+
+```
+手机/浏览器 → https://xxx.trycloudflare.com  (Cloudflare 隧道)
+                 └─ 本机 127.0.0.1:8787  tools/serve-public.mjs
+                        ├─ 静态文件 → admin-web/dist
+                        └─ /api、/uploads → 127.0.0.1:8080（Spring Boot）
+```
+
+### 一条命令发布（推荐）
+
+前置：`start-server.bat` 已把后端跑起来，且 `admin-web` 执行过 `npm run build`。
+
+双击 **`start-public.bat`**，窗口会打印一个 `https://xxxx.trycloudflare.com`。
+浏览器打开它就是管理后台，账号 `admin / admin123`。页面和接口同一个域名，不存在跨域。
+
+它内部做三件事：起 `tools/serve-public.mjs`（单端口同时发静态文件 + 反代接口）、
+起 cloudflared 隧道、从 metrics 接口读出公网地址。
+
+**限制**：这个窗口关掉、或电脑睡眠，外网立刻打不开；地址每次重启都会变。
+要固定地址需要自有域名 + 具名隧道。
+
+### 只把接口暴露出去
+
+只需要给 App 用接口、不关心后台页面时，用 **`start-tunnel.bat`** 直接把本机 8080 映射成公网地址即可。
+
+### Cloudflare Workers（可选，未完成）
+
+仓库里已备好一套「边缘反代」的实现，但**线上还没跑通**：
+
+| 位置 | 文件 | 作用 |
+|---|---|---|
+| `admin-web/` | `wrangler.jsonc` | 静态目录 `./dist`、入口 `worker/edge.js`、变量 `BACKEND_ORIGIN` |
+| `admin-web/worker/` | `edge.js` | `/api`、`/uploads` 转给隧道，其余交给静态资源 |
+| `admin-web/` | `dist/` | 已提交的构建产物，使构建命令为空时也能部署 |
+
+未完成的原因不在代码：这个 Worker 由 Git 集成创建，构建命令为空、且连接时锁定的根目录不是 `admin-web`，
+线上至今仍在发 `index.html` 原文（请求 `/src/main.ts` 会被当成 `video/mp2t` 返回，页面白屏、`/api` 404）。
+要修好需要在 Workers 构建配置里把 Root directory 改成 `admin-web`、构建命令填 `npm ci && npm run build`，
+但重建后的构建在后台长时间卡在「正在进行」，尚未验证通过。
 
 ## 已知边界
 

@@ -25,3 +25,7 @@ android/local.properties
 
 # 音频合成脚本的本地时长缓存，可随时重建
 tools/.audio_cache.json
+
+# 隧道客户端与运行日志（52MB 二进制不入库）
+tools/bin/
+tools/tunnel.log
